@@ -311,12 +311,12 @@ impl Command {
             let input = interaction.input();
             writeln!(out, "{} {}", input.prompt().unwrap_or("$"), input.as_ref())?;
 
-            if let Some(exit_status) = interaction.exit_status() {
-                if !exit_status.is_success() {
-                    write!(out, "{BOLD}Exit status:{BOLD:#}")?;
-                    write!(out, " {} ", exit_status.0)?;
-                    writeln!(out, "{ERROR}(failure){ERROR:#}")?;
-                }
+            if let Some(exit_status) = interaction.exit_status()
+                && !exit_status.is_success()
+            {
+                write!(out, "{BOLD}Exit status:{BOLD:#}")?;
+                write!(out, " {} ", exit_status.0)?;
+                writeln!(out, "{ERROR}(failure){ERROR:#}")?;
             }
 
             writeln!(

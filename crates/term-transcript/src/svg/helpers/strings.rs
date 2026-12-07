@@ -79,10 +79,10 @@ impl HelperDef for LineSplitter {
         let lines = string.split('\n');
         let mut lines: Vec<_> = lines.map(Json::from).collect();
         // Remove the last empty line if necessary.
-        if let Some(Json::String(s)) = lines.last() {
-            if s.is_empty() {
-                lines.pop();
-            }
+        if let Some(Json::String(s)) = lines.last()
+            && s.is_empty()
+        {
+            lines.pop();
         }
 
         Ok(ScopedJson::Derived(lines.into()))

@@ -1,5 +1,5 @@
 # Minimum supported Rust version. Should be consistent with CI and mentions
 # in crate READMEs.
-msrv = "1.86"
+msrv = "1.88"
 
 doc-valid-idents = ["PowerShell", ".."]
