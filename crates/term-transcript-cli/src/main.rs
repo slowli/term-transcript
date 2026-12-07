@@ -7,12 +7,17 @@ use std::{
     path::{Path, PathBuf},
     process,
     str::FromStr,
+    time::Duration,
 };
 
 use anstream::{AutoStream, ColorChoice};
 use anstyle::{AnsiColor, Color, Style};
 use anyhow::Context;
 use clap::{Parser, Subcommand, ValueEnum};
+use jiff::fmt::{
+    StdFmtWrite,
+    friendly::{SpanParser, SpanPrinter},
+};
 use styled_str::StyledString;
 use term_transcript::{
     ShellOptions, Transcript, UserInput,
@@ -20,18 +25,50 @@ use term_transcript::{
     traits::SpawnShell,
 };
 
+use crate::{shell::ShellArgs, template::TemplateArgs};
+
 mod shell;
 mod template;
 #[cfg(test)]
 mod tests;
-
-use crate::{shell::ShellArgs, template::TemplateArgs};
 
 const BOLD: Style = Style::new().bold();
 const ERROR: Style = Style::new().fg_color(Some(Color::Ansi(AnsiColor::Red)));
 const WARN: Style = Style::new().fg_color(Some(Color::Ansi(AnsiColor::Yellow)));
 const SUCCESS: Style = Style::new().fg_color(Some(Color::Ansi(AnsiColor::Green)));
 const FILE: Style = Style::new().underline();
+
+/// `Duration` wrapper that can be parsed from a human-readable string like `500 ms`.
+#[derive(Debug, Clone, Copy)]
+struct HumanDuration(Duration);
+
+impl fmt::Display for HumanDuration {
+    fn fmt(&self, formatter: &mut fmt::Formatter<'_>) -> fmt::Result {
+        let printer = SpanPrinter::new();
+        if printer
+            .print_unsigned_duration(&self.0, StdFmtWrite(formatter))
+            .is_err()
+        {
+            Err(fmt::Error)
+        } else {
+            Ok(())
+        }
+    }
+}
+
+impl FromStr for HumanDuration {
+    type Err = jiff::Error;
+
+    fn from_str(s: &str) -> Result<Self, Self::Err> {
+        SpanParser::new().parse_unsigned_duration(s).map(Self)
+    }
+}
+
+impl From<Duration> for HumanDuration {
+    fn from(dur: Duration) -> Self {
+        Self(dur)
+    }
+}
 
 /// CLI for capturing and snapshot-testing terminal output.
 #[derive(Debug, Parser)]
@@ -274,12 +311,12 @@ impl Command {
             let input = interaction.input();
             writeln!(out, "{} {}", input.prompt().unwrap_or("$"), input.as_ref())?;
 
-            if let Some(exit_status) = interaction.exit_status() {
-                if !exit_status.is_success() {
-                    write!(out, "{BOLD}Exit status:{BOLD:#}")?;
-                    write!(out, " {} ", exit_status.0)?;
-                    writeln!(out, "{ERROR}(failure){ERROR:#}")?;
-                }
+            if let Some(exit_status) = interaction.exit_status()
+                && !exit_status.is_success()
+            {
+                write!(out, "{BOLD}Exit status:{BOLD:#}")?;
+                write!(out, " {} ", exit_status.0)?;
+                writeln!(out, "{ERROR}(failure){ERROR:#}")?;
             }
 
             writeln!(

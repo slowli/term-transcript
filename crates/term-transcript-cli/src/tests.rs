@@ -309,12 +309,12 @@ fn parse_markdown_file(
                     tracing::info!(img_path, img_filter, "snapshot filtered out");
                     continue;
                 }
-                if let Some(skip_filter) = &img_skip_filter {
-                    if img_path.contains(skip_filter) {
-                        #[cfg(feature = "tracing")]
-                        tracing::info!(img_path, skip_filter, "snapshot filtered out");
-                        continue;
-                    }
+                if let Some(skip_filter) = &img_skip_filter
+                    && img_path.contains(skip_filter)
+                {
+                    #[cfg(feature = "tracing")]
+                    tracing::info!(img_path, skip_filter, "snapshot filtered out");
+                    continue;
                 }
 
                 // Spawn snapshot generation into a separate thread so that it's effectively parallelized.

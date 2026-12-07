@@ -21,6 +21,8 @@ use term_transcript::{
     },
 };
 
+use crate::HumanDuration;
+
 #[derive(Debug, Clone, ValueEnum)]
 enum NamedPalette {
     Dracula,
@@ -182,7 +184,7 @@ pub(crate) struct TemplateArgs {
         default_value_t = Duration::from_secs_f64(ScrollOptions::DEFAULT.interval).into(),
         requires = "scroll"
     )]
-    scroll_interval: humantime::Duration,
+    scroll_interval: HumanDuration,
     /// Length scrolled in each keyframe.
     #[arg(
         long,
@@ -213,7 +215,7 @@ pub(crate) struct TemplateArgs {
         value_name = "TIME",
         default_value_t = Duration::from_secs_f64(BlinkOptions::default().interval).into()
     )]
-    blink_interval: humantime::Duration,
+    blink_interval: HumanDuration,
     /// Lower value of blink opacity. Must be in `[0, 1]`.
     #[arg(
         long,
@@ -281,7 +283,7 @@ impl TryFrom<TemplateArgs> for TemplateOptions {
             }),
             dim_opacity: value.dim_opacity,
             blink: BlinkOptions {
-                interval: value.blink_interval.as_secs_f64(),
+                interval: value.blink_interval.0.as_secs_f64(),
                 opacity: value.blink_opacity,
             },
             scroll: value
@@ -291,7 +293,7 @@ impl TryFrom<TemplateArgs> for TemplateOptions {
                     if let Some(max_height) = max_height {
                         options.max_height = max_height;
                     }
-                    options.interval = value.scroll_interval.as_secs_f64();
+                    options.interval = value.scroll_interval.0.as_secs_f64();
 
                     let mut scroll_len = value.scroll_len.as_pixels();
                     if scroll_len.fract() != 0.0 {

@@ -79,11 +79,11 @@ impl StyledStringBuilder {
     }
 
     fn push_span(&mut self, span: StyledSpan) {
-        if let Some(last_span) = self.inner.spans.last_mut() {
-            if last_span.style == span.style {
-                last_span.extend_len(span.len.get());
-                return;
-            }
+        if let Some(last_span) = self.inner.spans.last_mut()
+            && last_span.style == span.style
+        {
+            last_span.extend_len(span.len.get());
+            return;
         }
         self.inner.spans.push(span);
     }
@@ -228,11 +228,11 @@ impl StyledString {
     /// ```
     pub fn push_str(&mut self, other: StyledStr<'_>) {
         let mut copied_spans = other.spans.iter();
-        if let (Some(last), Some(next)) = (self.spans.last_mut(), other.spans.get(0)) {
-            if last.style == next.style {
-                last.extend_len(next.len.get());
-                copied_spans.next(); // skip copying the first span
-            }
+        if let (Some(last), Some(next)) = (self.spans.last_mut(), other.spans.get(0))
+            && last.style == next.style
+        {
+            last.extend_len(next.len.get());
+            copied_spans.next(); // skip copying the first span
         }
 
         // We need to offset the newly added spans, so that their start positions are correct.

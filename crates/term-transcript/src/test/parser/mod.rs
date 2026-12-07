@@ -307,10 +307,10 @@ impl UserInputState {
                 // Got prompt start.
                 self.prompt_open_tags = Some(self.text.open_tags());
             }
-        } else if let Event::End(_) = &event {
-            if self.can_end_prompt() {
-                is_prompt_end = true;
-            }
+        } else if let Event::End(_) = &event
+            && self.can_end_prompt()
+        {
+            is_prompt_end = true;
         }
 
         let maybe_parsed = self.text.process(event, position)?;

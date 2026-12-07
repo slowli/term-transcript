@@ -10,9 +10,9 @@ on:
 
 env:
   # Minimum supported Rust version.
-  msrv: 1.86.0
+  msrv: 1.88.0
   # Nightly Rust necessary for building docs.
-  nightly: nightly-2025-11-02
+  nightly: nightly-2026-11-03
   # `mdbook` version used
   MDBOOK_VERSION: 0.5.2
 

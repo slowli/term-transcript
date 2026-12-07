@@ -8,6 +8,7 @@ db-urls = ["https://github.com/rustsec/advisory-db"]
 yanked = "deny"
 ignore = [
   "RUSTSEC-2017-0008", # `serial` crate is unmaintained; used by `portable-pty`
+  "RUSTSEC-2026-0441", # `pin-utils` is unmaintained; used by `portable-pty` via `nix`
 ]
 
 [licenses]
@@ -15,6 +16,7 @@ allow = [
   # Permissive open-source licenses
   "MIT",
   "Apache-2.0",
+  "Apache-2.0 WITH LLVM-exception",
   "BSD-3-Clause",
   "Unicode-3.0",
 ]
@@ -31,6 +33,7 @@ skip = [
 ]
 skip-tree = [
   { name = "thiserror", version = "^1" },
+  { name = "windows-sys", version = "^0.61" },
 ]
 
 [sources]
