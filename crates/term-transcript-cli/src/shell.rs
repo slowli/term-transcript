@@ -8,6 +8,8 @@ use styled_str::StyledStr;
 use term_transcript::PtyCommand;
 use term_transcript::{ExitStatus, ShellOptions, Transcript, UserInput, traits::Echoing};
 
+use crate::HumanDuration;
+
 #[cfg(feature = "portable-pty")]
 mod pty {
     use std::str::FromStr;
@@ -108,14 +110,13 @@ pub(crate) struct ShellArgs {
     #[arg(long)]
     pub(crate) init: Vec<String>,
 
-    /// Timeout for I/O operations in milliseconds.
+    /// Timeout for I/O operations.
     #[arg(name = "io-timeout", long, short = 'T', default_value = "500ms")]
-    pub(crate) io_timeout: humantime::Duration,
+    pub(crate) io_timeout: HumanDuration,
 
-    /// Additional timeout waiting for the first output line after inputting a new command
-    /// in milliseconds.
+    /// Additional timeout waiting for the first output line after inputting a new command.
     #[arg(name = "init-timeout", long, short = 'I', default_value = "0ms")]
-    init_timeout: humantime::Duration,
+    init_timeout: HumanDuration,
 }
 
 impl ShellArgs {
@@ -143,8 +144,8 @@ impl ShellArgs {
         }
 
         options
-            .with_io_timeout(self.io_timeout.into())
-            .with_init_timeout(self.init_timeout.into())
+            .with_io_timeout(self.io_timeout.0)
+            .with_init_timeout(self.init_timeout.0)
     }
 
     #[cfg(feature = "portable-pty")]
@@ -165,8 +166,8 @@ impl ShellArgs {
         }
 
         let mut options = ShellOptions::new(command)
-            .with_io_timeout(self.io_timeout.into())
-            .with_init_timeout(self.init_timeout.into());
+            .with_io_timeout(self.io_timeout.0)
+            .with_init_timeout(self.init_timeout.0);
         if let Ok(dir) = env::current_dir() {
             options = options.with_current_dir(dir);
         }

@@ -9,7 +9,6 @@ yanked = "deny"
 ignore = [
   "RUSTSEC-2017-0008", # `serial` crate is unmaintained; used by `portable-pty`
   "RUSTSEC-2026-0441", # `pin-utils` is unmaintained; used by `portable-pty` via `nix`
-  "RUSTSEC-2026-0542", # humantime is unmaintained
 ]
 
 [licenses]

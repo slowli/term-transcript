@@ -20,7 +20,7 @@ anstyle.workspace = true
 anyhow.workspace = true
 clap = { workspace = true, features = ["derive", "env", "wrap_help"] }
 handlebars.workspace = true
-humantime.workspace = true
+jiff.workspace = true
 serde_json.workspace = true
 toml.workspace = true
 tracing = { workspace = true, optional = true }
