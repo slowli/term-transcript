@@ -1473,9 +1473,9 @@ dependencies = [
 
 [[package]]
 name = "test-casing"
-version = "0.2.0"
+version = "0.3.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "d058c299f55101cd3a8abb6cec8eaf4f047fe36346668fffe1ed65b6572060ec"
+checksum = "ee0b6105df555f8b0edea1d60b1cb3921eff0a4e4734b68e5706051017550f4c"
 dependencies = [
  "test-casing-macro",
  "tracing",
@@ -1484,13 +1484,13 @@ dependencies = [
 
 [[package]]
 name = "test-casing-macro"
-version = "0.2.0"
+version = "0.3.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "efd174360feb5ee2613457f9769030e89c4a2551ff8d91afea7932e90a9ad630"
+checksum = "580879eaf5109eccf469fca3309a21e3a5ed51c8f75e14a1afb9e6dc65a3639b"
 dependencies = [
  "proc-macro2",
  "quote",
- "syn 2.0.119",
+ "syn 3.0.10",
 ]
 
 [[package]]
