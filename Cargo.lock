@@ -268,9 +268,9 @@ checksum = "8f7f11958434c85b6efac08f8299dc08bd263184ce080232e2168940cda4368e"
 
 [[package]]
 name = "compile-fmt"
-version = "0.1.0"
+version = "0.2.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "bed69047ed42e52c7e38d6421eeb8ceefb4f2a2b52eed59137f7bad7908f6800"
+checksum = "4c0c8d1bb3b043d42cd5e956d444d6b8f424638abccb4a7955e15252130e7c6e"
 
 [[package]]
 name = "core_detect"
