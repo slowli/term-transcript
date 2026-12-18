@@ -1,7 +1,5 @@
 //! Spawning shell in PTY via `portable-pty` crate.
 
-// FIXME: Prompt incorrectly read from PTY in some cases (#24)
-
 use std::{
     collections::HashMap,
     error::Error as StdError,
@@ -23,6 +21,9 @@ fn into_io_error(err: Box<dyn StdError + Send + Sync>) -> io::Error {
 }
 
 /// Command to spawn in a pseudo-terminal (PTY).
+///
+/// The default Unix shell suppresses its prompts so they are not captured as
+/// command output. Custom commands manage their own prompts.
 ///
 /// # Examples
 ///
@@ -54,7 +55,11 @@ pub struct PtyCommand {
 #[cfg(unix)]
 impl Default for PtyCommand {
     fn default() -> Self {
-        Self::new("sh")
+        let mut command = Self::new("sh");
+        // Keep shell prompts from mixing with terminal echo and command output.
+        command.env("PS1", OsStr::new(""));
+        command.env("PS2", OsStr::new(""));
+        command
     }
 }
 
@@ -286,6 +291,24 @@ mod tests {
             output.text().split_whitespace().collect::<Vec<_>>(),
             ["foo", "bar"]
         );
+        Ok(())
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn default_pty_does_not_capture_a_shell_continuation_prompt() -> anyhow::Result<()> {
+        let mut options = ShellOptions::new(PtyCommand::default())
+            .with_init_timeout(Duration::ZERO)
+            .with_io_timeout(Duration::from_millis(250));
+
+        // Repeat the two-line input within one transcript: the shell prompt
+        // and terminal echo can otherwise arrive in either order.
+        let inputs = (0..16).map(|_| UserInput::command("echo \\\ncontinuation-test"));
+        let transcript = Transcript::from_inputs(&mut options, inputs)?;
+        assert_eq!(transcript.interactions().len(), 16);
+        for interaction in transcript.interactions() {
+            assert_eq!(interaction.output().text().trim(), "continuation-test");
+        }
         Ok(())
     }
 
